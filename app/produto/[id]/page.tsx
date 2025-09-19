@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
+import { getProdutoById } from '../../services/api';
 import Link from 'next/link';
 
 type Produto = {
@@ -13,28 +14,20 @@ type Produto = {
   unidade: string;
 };
 
-const initialProdutos: Produto[] = [
-    { id: 1, nome: 'Parafuso Sextavado 1/4"', descricao: 'Parafuso de aço carbono', preco: 0.50, estoque: 10000, unidade: 'un' },
-    { id: 2, nome: 'Tinta Acrílica Branca', descricao: 'Lata de 18L, acabamento fosco', preco: 350.00, estoque: 50, unidade: 'L' },
-    { id: 3, nome: 'Cimento CP II', descricao: 'Saco de 50kg', preco: 28.00, estoque: 200, unidade: 'kg' },
-];
-
 export default function ProdutoDetalhePage() {
   const params = useParams();
   const id = params.id;
 
   const [produto, setProduto] = useState<Produto | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (id) {
-      const produtoEncontrado = initialProdutos.find(
-        (p) => p.id === parseInt(id as string)
-      );
-      if (produtoEncontrado) {
-        setProduto(produtoEncontrado);
-      }
-      setLoading(false);
+      getProdutoById(parseInt(id as string))
+        .then(setProduto)
+        .catch(() => setError("Produto não encontrado."))
+        .finally(() => setLoading(false));
     }
   }, [id]);
 
@@ -42,20 +35,27 @@ export default function ProdutoDetalhePage() {
     return <div className="text-center mt-10">Carregando...</div>;
   }
 
-  if (!produto) {
+  if (error || !produto) {
     return <div className="text-center mt-10">Produto não encontrado.</div>;
   }
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
       <div className="max-w-3xl mx-auto bg-white shadow overflow-hidden sm:rounded-lg">
-        <div className="px-4 py-5 sm:px-6">
+        <div className="flex justify-between items-center mb-6 px-4 py-5 sm:px-6">
           <h3 className="text-lg leading-6 font-medium text-gray-900">
             Detalhes do Produto
           </h3>
-          <p className="mt-1 max-w-2xl text-sm text-gray-500">
+          {/* <p className="mt-1 max-w-2xl text-sm text-gray-500">
             Informações completas sobre o produto.
-          </p>
+          </p> */}
+          <Link href="/produto" className="text-indigo-600 hover:text-indigo-800 font-medium">
+            &larr; Voltar
+          </Link>
+          {/* <div className="flex justify-between items-center mb-6">
+          <h1 className="text-2xl font-bold text-gray-800">Associação de Fornecedor a Produto</h1>
+          
+        </div> */}
         </div>
         <div className="border-t border-gray-200">
           <dl>
@@ -72,14 +72,13 @@ export default function ProdutoDetalhePage() {
                 Editar
                 </button>
             </Link>
-            <Link href="/produto">
+            {/* <Link href="/produto">
                 <button type="button" className="inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                 Voltar para a lista
                 </button>
-            </Link>
+            </Link> */}
         </div>
       </div>
     </div>
   );
 }
-

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Link from "next/link";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,12 +24,35 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="pt-BR">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50 text-gray-900`}
       >
-        layout usado
-        {children}
+        <div className="flex min-h-screen">
+          <aside className="w-64 bg-gray-800 text-white flex flex-col shadow-lg">
+            <div className="p-4 text-2xl font-bold border-b border-gray-700 text-center text-blue-600 dark:text-blue-500">
+              <Link href="/">SGE</Link>
+            </div>
+            <nav className="flex-1 p-4 space-y-4">
+              <div>
+                {/* <span className="block py-2 px-2 text-xs text-gray-400 font-semibold uppercase tracking-wider">
+                  Cadastros
+                </span> */}
+                <div className="pl-2">
+                  <Link href="/fornecedor" className="block py-2 px-3 rounded hover:bg-gray-700 transition-colors">
+                    Fornecedores
+                  </Link>
+                  <Link href="/produto" className="block py-2 px-3 rounded hover:bg-gray-700 transition-colors">
+                    Produtos
+                  </Link>
+                </div>
+              </div>
+            </nav>
+          </aside>
+          <main className="flex-1 overflow-auto">
+            {children}
+          </main>
+        </div>
       </body>
     </html>
   );

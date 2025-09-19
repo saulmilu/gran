@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { getProdutos } from '../services/api';
 
 type Produto = {
   id: number;
@@ -12,19 +13,16 @@ type Produto = {
   unidade: string;
 };
 
-const initialProdutos: Produto[] = [
-  { id: 1, nome: 'Parafuso Sextavado 1/4"', descricao: 'Parafuso de aço carbono', preco: 0.50, estoque: 10000, unidade: 'un' },
-  { id: 2, nome: 'Tinta Acrílica Branca', descricao: 'Lata de 18L, acabamento fosco', preco: 350.00, estoque: 50, unidade: 'L' },
-  { id: 3, nome: 'Cimento CP II', descricao: 'Saco de 50kg', preco: 28.00, estoque: 200, unidade: 'kg' },
-];
-
 export default function ProdutoPage() {
-  const [produtos, setProdutos] = useState(initialProdutos);
+  const [produtos, setProdutos] = useState<Produto[]>([]);
+
+  useEffect(() => {
+    getProdutos().then( a => setProdutos(a.produtos)).catch(console.error);
+  }, []);
 
   const handleExcluir = (id: number) => {
     if (window.confirm("Tem certeza que deseja excluir este produto?")) {
       setProdutos(produtos.filter((p) => p.id !== id));
-      // Em uma aplicação real, a chamada para a API de exclusão viria aqui
     }
   };
 
@@ -56,10 +54,10 @@ export default function ProdutoPage() {
                 <thead className="bg-gray-50">
                   <tr>
                     <th scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Nome</th>
-                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Preço</th>
+                    {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Preço</th> */}
                     <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Estoque</th>
-                    <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Unidade</th>
-                    <th scope="col" className="relative py-3.5 pl-3 pr-4 sm:pr-6"><span className="sr-only">Ações</span></th>
+                    {/* <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Unidade</th> */}
+                    <th scope="col" className="relative py-3.5 pl-3 pr-4 sm:pr-6 text-gray-900">Ações</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200 bg-white">
@@ -70,14 +68,17 @@ export default function ProdutoPage() {
                           {produto.nome}
                         </Link>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                      {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                         {produto.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-                      </td>
+                      </td> */}
                       <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{produto.estoque}</td>
-                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{produto.unidade}</td>
+                      {/* <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{produto.unidade}</td> */}
                       <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                         <Link href={`/produto/${produto.id}/editar`} className="text-indigo-600 hover:text-indigo-900">
                           Editar<span className="sr-only">, {produto.nome}</span>
+                        </Link>
+                        <Link href={`/produto/${produto.id}/associar-fornecedor`} className="ml-4 text-green-600 hover:text-green-900">
+                          Associar<span className="sr-only">, {produto.nome}</span>
                         </Link>
                         <button onClick={() => handleExcluir(produto.id)} className="ml-4 text-red-600 hover:text-red-900">
                           Excluir<span className="sr-only">, {produto.nome}</span>
@@ -94,4 +95,3 @@ export default function ProdutoPage() {
     </div>
   );
 }
-

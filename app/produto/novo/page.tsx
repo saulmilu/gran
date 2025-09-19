@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { createProduto } from '../../services/api';
 import Link from 'next/link';
 
 export default function ProdutoCadastroPage() {
@@ -11,15 +12,38 @@ export default function ProdutoCadastroPage() {
   const [preco, setPreco] = useState('');
   const [estoque, setEstoque] = useState('');
   const [unidade, setUnidade] = useState('');
+  const [codigoBarras, setCodigoBarras] = useState('');
+  const [categoria, setCategoria] = useState('');
+  const [dataValidade, setDataValidade] = useState('');
+  const [imagem, setImagem] = useState<File | null>(null);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const novoProduto = { nome, descricao, preco: parseFloat(preco), estoque: parseInt(estoque), unidade };
+    const novoProduto = { 
+      nome, 
+      descricao, 
+      estoque: parseInt(estoque) || 0, 
+      cod_barras:codigoBarras, 
+      categoria, 
+      validade: categoria === 'Alimentos' ? dataValidade : '', 
+      imagem : imagem == undefined ? '': imagem
+    };
     
-    // Em uma aplicação real, a chamada para a API de criação viria aqui
-    console.log("Novo produto:", novoProduto);
-    alert("Produto cadastrado com sucesso!");
-    router.push('/produto');
+    try {
+      await createProduto(novoProduto);
+      alert("Produto cadastrado com sucesso!");
+      router.push('/produto');
+    } catch (error) {
+      alert("Erro ao cadastrar produto. Tente novamente." + error);
+    }
+  };
+
+  const handleImagemChange = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setImagem(e.target.files[0]);
+    } else {
+      setImagem(null);
+    }
   };
 
   return (
@@ -36,42 +60,73 @@ export default function ProdutoCadastroPage() {
             <div>
               <label htmlFor="nome" className="block text-sm font-medium text-gray-700">Nome do Produto</label>
               <div className="mt-1">
-                <input id="nome" name="nome" type="text" required value={nome} onChange={(e) => setNome(e.target.value)} className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
+                <input id="nome" name="nome" placeholder='Insira o nome do produto' type="text" required value={nome} onChange={(e) => setNome(e.target.value)} className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="codigobarras" className="block text-sm font-medium text-gray-700">Código de Barras</label>
+              <div className="mt-1">
+                <input id="codigobarras" name="codigobarras" placeholder='Insira o código de barras' type="number" required value={codigoBarras} onChange={(e) => setCodigoBarras(e.target.value)} className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
               </div>
             </div>
 
             <div>
               <label htmlFor="descricao" className="block text-sm font-medium text-gray-700">Descrição</label>
               <div className="mt-1">
-                <input id="descricao" name="descricao" type="text" required value={descricao} onChange={(e) => setDescricao(e.target.value)} className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="preco" className="block text-sm font-medium text-gray-700">Preço</label>
-                <div className="mt-1">
-                  <input id="preco" name="preco" type="number" step="0.01" required value={preco} onChange={(e) => setPreco(e.target.value)} className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="estoque" className="block text-sm font-medium text-gray-700">Estoque</label>
-                <div className="mt-1">
-                  <input id="estoque" name="estoque" type="number" required value={estoque} onChange={(e) => setEstoque(e.target.value)} className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
-                </div>
+                <textarea id="descricao" name="descricao" placeholder='Descreva brevemente o produto' required value={descricao} onChange={(e) => setDescricao(e.target.value)} className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
               </div>
             </div>
 
             <div>
-              <label htmlFor="unidade" className="block text-sm font-medium text-gray-700">Unidade</label>
+              <label htmlFor="categoria" className="block text-sm font-medium text-gray-700">Categoria</label>
               <div className="mt-1">
-                <input id="unidade" name="unidade" type="text" required value={unidade} onChange={(e) => setUnidade(e.target.value)} className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
+                <select
+                  id="categoria"
+                  name="categoria"
+                  required
+                  value={categoria}
+                  onChange={(e) => setCategoria(e.target.value)}
+                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                >
+                  <option value="" disabled>Selecione uma categoria</option>
+                  <option value="Eletrônicos">Eletrônicos</option>
+                  <option value="Alimentos">Alimentos</option>
+                  <option value="Vestuário">Vestuário</option>
+                  <option value="Outros">Outros</option>
+                </select>
               </div>
             </div>
 
+            {categoria === 'Alimentos' && (
+              <div>
+                <label htmlFor="dataValidade" className="block text-sm font-medium text-gray-700">Data de Validade</label>
+                <div className="mt-1">
+                  <input id="dataValidade" name="dataValidade" type="date" required value={dataValidade} onChange={(e) => setDataValidade(e.target.value)} className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
+                </div>
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="imagem" className="block text-sm font-medium text-gray-700">Imagem do Produto (Opcional)</label>
+              <div className="mt-1">
+                <input id="imagem" name="imagem" type="file" accept="image/*" onChange={handleImagemChange} className="appearance-none block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="estoque" className="block text-sm font-medium text-gray-700">Estoque</label>
+                <div className="mt-1">
+                  <input id="estoque" name="estoque" placeholder='Quantidade disponível' type="number" required value={estoque} onChange={(e) => setEstoque(e.target.value)} className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
+                </div>
+              </div>
+            </div>
+
+
             <div className="flex items-center justify-end space-x-4">
               <Link href="/produto" className="inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                Cancelar
+                Voltar para a lista
               </Link>
               <button
                 type="submit"
@@ -86,4 +141,3 @@ export default function ProdutoCadastroPage() {
     </div>
   );
 }
-

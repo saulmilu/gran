@@ -1,37 +1,31 @@
-import Link from 'next/link';
+"use client";
 
-// Dados mocados para a listagem de fornecedores
-const fornecedores = [
-  {
-    id: 1,
-    nome_empresa: 'Fornecedor Alpha Ltda.',
-    cnpj: '12.345.678/0001-99',
-    endereco: 'Rua das Indústrias, 123, São Paulo - SP',
-    telefone: '(11) 2222-3333',
-    email: 'contato@alpha.com.br',
-    contato: 'Carlos Pereira',
-  },
-  {
-    id: 2,
-    nome_empresa: 'Distribuidora Beta S/A',
-    cnpj: '98.765.432/0001-11',
-    endereco: 'Avenida dos Comerciantes, 456, Rio de Janeiro - RJ',
-    telefone: '(21) 98888-7777',
-    email: 'vendas@beta.com',
-    contato: 'Ana Souza',
-  },
-  {
-    id: 3,
-    nome_empresa: 'Gama Suprimentos',
-    cnpj: '55.444.333/0001-22',
-    endereco: 'Praça Central, 789, Belo Horizonte - MG',
-    telefone: '(31) 3456-7890',
-    email: 'suprimentos@gama.com.br',
-    contato: 'Mariana Costa',
-  },
-];
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { getFornecedores } from '../services/api';
+
+type Fornecedor = {
+  id: number;
+  nome_empresa: string;
+  cnpj: string;
+  telefone: string;
+  email: string;
+};
 
 export default function FornecedorPage() {
+  const [fornecedores, setFornecedores] = useState<Fornecedor[]>([]);
+
+  useEffect(() => {
+    getFornecedores().then(a => setFornecedores(a.fornecedores)).catch(console.error);
+  }, []);
+
+  const handleExcluir = (id: number) => {
+    if (window.confirm("Tem certeza que deseja excluir este fornecedor?")) {
+      // A chamada para a API de exclusão viria aqui.
+      setFornecedores(fornecedores.filter((f) => f.id !== id));
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
       <div className="sm:flex sm:items-center">
@@ -86,12 +80,12 @@ export default function FornecedorPage() {
                       <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{fornecedor.email}</td>
                       <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{fornecedor.telefone}</td>
                       <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                        <a href="#" className="text-indigo-600 hover:text-indigo-900">
+                        <Link href={`/fornecedor/${fornecedor.id}/editar`} className="text-indigo-600 hover:text-indigo-900">
                           Editar<span className="sr-only">, {fornecedor.nome_empresa}</span>
-                        </a>
-                        <a href="#" className="ml-4 text-red-600 hover:text-red-900">
+                        </Link>
+                        <button onClick={() => handleExcluir(fornecedor.id)} className="ml-4 text-red-600 hover:text-red-900">
                           Excluir<span className="sr-only">, {fornecedor.nome_empresa}</span>
-                        </a>
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -104,4 +98,3 @@ export default function FornecedorPage() {
     </div>
   );
 }
-
