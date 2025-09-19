@@ -25,7 +25,7 @@ export default function ProdutoDetalhePage() {
   useEffect(() => {
     if (id) {
       getProdutoById(parseInt(id as string))
-        .then(setProduto)
+        .then(a => setProduto(a.produto))
         .catch(() => setError("Produto não encontrado."))
         .finally(() => setLoading(false));
     }
